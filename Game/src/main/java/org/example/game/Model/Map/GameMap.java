@@ -2,6 +2,8 @@ package org.example.game.Model.Map;
 
 import javafx.scene.shape.Path;
 import lombok.Getter;
+import lombok.Setter;
+import org.example.game.Controller.RaiderController;
 import org.example.game.Model.Raider.Bee;
 import org.example.game.Model.Raider.Raider;
 
@@ -17,13 +19,13 @@ public class GameMap {
     final private ArrayList<Path> paths;
     final private double finishX;
     final private double finishY;
-    private ArrayList<Map<Raider , Integer>> waves;
+    final private ArrayList<ArrayList<RaiderController>> waves;
     final private int coins;
 
-    public GameMap(ArrayList<Integer> towersX , ArrayList<Integer> towersY , ArrayList<Path> paths , double finishX , double finishY , int coins){
+    public GameMap(ArrayList<Integer> towersX , ArrayList<Integer> towersY, double finishX , double finishY , int coins){
         this.towersX = towersX;
         this.towersY = towersY;
-        this.paths = paths;
+        this.paths = new ArrayList<>();
         this.finishX = finishX;
         this.finishY = finishY;
         this.waves = new ArrayList<>();
@@ -32,22 +34,36 @@ public class GameMap {
     }
 
     private void addWaves(){
-        Bee bee = new Bee(4 , 10 , 20);
         // wave 1
-        Map<Raider , Integer> wave1 = new HashMap<>();
-        wave1.put(bee , 4);
+        ArrayList<RaiderController> wave1 = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            Bee bee = new Bee(4 , 5 , 20);
+            RaiderController controller = new RaiderController(bee);
+            wave1.add(controller);
+        }
 
         // wave 2
-        Map<Raider , Integer> wave2 = new HashMap<>();
-        wave2.put(bee , 10);
+        ArrayList<RaiderController> wave2 = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            Bee bee = new Bee(4 , 5 , 20);
+            RaiderController controller = new RaiderController(bee);
+            wave2.add(controller);
+        }
 
         // wave 3
-        Map<Raider , Integer> wave3 = new HashMap<>();
-        wave3.put(bee , 16);
-
+        ArrayList<RaiderController> wave3 = new ArrayList<>();
+        for (int i = 0; i < 16; i++) {
+            Bee bee = new Bee(4 , 5 , 20);
+            RaiderController controller = new RaiderController(bee);
+            wave3.add(controller);
+        }
         // wave 4
-        Map<Raider , Integer> wave4 = new HashMap<>();
-        wave4.put(bee , 30);
+        ArrayList<RaiderController> wave4 = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            Bee bee = new Bee(4 , 5 , 20);
+            RaiderController controller = new RaiderController(bee);
+            wave4.add(controller);
+        }
 
         waves.add(wave1);
         waves.add(wave2);
