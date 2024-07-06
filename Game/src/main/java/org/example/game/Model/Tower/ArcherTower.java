@@ -3,72 +3,37 @@ package org.example.game.Model.Tower;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.Bounds;
+import javafx.scene.image.Image;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 import org.example.game.Model.Raider.Raider;
 
+import java.nio.file.Paths;
 import java.util.ArrayList;
 
 public class ArcherTower extends Tower {
 
-    private int targetIndex;
-
-    private boolean isTargetSelected;
-
-    private Raider selectedTarget;
 
     public ArcherTower(int destructionPower , int cost , int range){
         super(destructionPower, cost, range);
-        this.targetIndex = 0;
-        this.isTargetSelected = false;
+        super.setTowerImages(addTowerImages());
     }
 
-    public void defence(){
 
-    }
+    private ArrayList<Image> addTowerImages(){
+        ArrayList<Image> tower = new ArrayList<>();
 
-    public void inRangeCheck(ArrayList<Raider> raiders , ArrayList<VBox> vBoxes , Circle range){
-        Timeline timeline = new Timeline(new KeyFrame(Duration.millis(1000), event1 -> {
+        Image image1 = new Image("file:" + Paths.get("src/main/resources/org/example/game/Images/archerTower/archerTower2.png").toAbsolutePath());
+        Image image2 = new Image("file:" + Paths.get("src/main/resources/org/example/game/Images/archerTower/archerTower3.png").toAbsolutePath());
+        Image image3 = new Image("file:" + Paths.get("src/main/resources/org/example/game/Images/archerTower/archerTower4.png").toAbsolutePath());
+        Image image4 = new Image("file:" + Paths.get("src/main/resources/org/example/game/Images/archerTower/archerTower5.png").toAbsolutePath());
 
+        tower.add(image1);
+        tower.add(image2);
+        tower.add(image3);
+        tower.add(image4);
 
-            boolean isInArea = isInRange(vBoxes.get(targetIndex), range);
-
-            if (!isInArea) {
-                isTargetSelected = false;
-            }
-
-            if (!isTargetSelected && isInArea) {
-                selectedTarget = raiders.get(targetIndex);
-                isTargetSelected = true;
-            }
-
-            if (isTargetSelected == true && isInArea == true) {
-                System.out.println("inside if helth : " + selectedTarget.getHealth());
-                selectedTarget.setHealth(selectedTarget.getHealth() - 1);
-                System.out.println(selectedTarget.getHealth());
-
-                if (selectedTarget.getHealth() <= 0) {
-                    targetIndex++;
-                    if (targetIndex >= raiders.size()){
-                        targetIndex = 0;
-                    }
-//                    timelines.get(targetIndex).stop();
-//                    death(raiders.get(targetIndex) , vBoxes.get(targetIndex));
-//                    isTargetSelected = false;
-                }
-            }
-
-        }));
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.play();
-
-    }
-
-    private boolean isInRange(VBox character, Circle area) {
-        Bounds characterBound = character.getBoundsInParent();
-        Bounds areaBounds = area.getBoundsInParent();
-
-        return areaBounds.intersects(characterBound);
+        return tower;
     }
 }
