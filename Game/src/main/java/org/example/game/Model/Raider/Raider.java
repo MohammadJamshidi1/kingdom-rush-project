@@ -1,5 +1,6 @@
 package org.example.game.Model.Raider;
 
+import javafx.animation.Timeline;
 import javafx.scene.image.Image;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,6 +14,8 @@ abstract public class Raider {
     private int health;
     private int speed;
     private int loot;
+    private Timeline moveTimeline;
+    private Timeline deathTimeline;
 //    private path
 
     private ArrayList<Image> walk;
@@ -22,4 +25,5 @@ abstract public class Raider {
         this.speed = speed;
         this.loot = loot;
     }
+
 }
