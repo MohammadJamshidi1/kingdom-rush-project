@@ -2,14 +2,10 @@ package org.example.game.Model.Map;
 
 import javafx.scene.shape.Path;
 import lombok.Getter;
-import lombok.Setter;
-import org.example.game.Controller.RaiderController;
+import org.example.game.Controller.Raider.RaiderController;
 import org.example.game.Model.Raider.Bee;
-import org.example.game.Model.Raider.Raider;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 
 @Getter
 public class GameMap {
@@ -31,6 +27,20 @@ public class GameMap {
         this.waves = new ArrayList<>();
         this.coins = coins;
         addWaves();
+        addTowerLocations();
+    }
+
+
+    private void addTowerLocations(){
+        towersX.add(620);
+        towersY.add(230);
+
+        towersX.add(540);
+        towersY.add(260);
+
+        towersX.add(620);
+        towersY.add(400);
+
     }
 
     private void addWaves(){
