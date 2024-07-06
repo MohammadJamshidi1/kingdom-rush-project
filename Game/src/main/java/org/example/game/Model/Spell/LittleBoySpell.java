@@ -1,8 +1,8 @@
 package org.example.game.Model.Spell;
 
-public class FatBoySpell extends MagicSpell{
+public class LittleBoySpell extends MagicSpell{
 
-    public FatBoySpell(String spellName , int cost){
+    public LittleBoySpell(String spellName , int cost){
         super(spellName, cost);
     }
 

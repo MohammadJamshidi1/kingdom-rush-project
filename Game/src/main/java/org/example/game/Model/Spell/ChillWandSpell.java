@@ -6,8 +6,4 @@ public class ChillWandSpell extends MagicSpell{
         super(spellName, cost);
     }
 
-    @Override
-    public void drop() {
-
-    }
 }

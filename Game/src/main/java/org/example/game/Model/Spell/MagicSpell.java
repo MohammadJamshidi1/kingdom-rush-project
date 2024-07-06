@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-abstract public class MagicSpell implements Spell{
+abstract public class MagicSpell {
 
     private String spellName;
     private int cost;
@@ -15,9 +15,4 @@ abstract public class MagicSpell implements Spell{
         this.cost = cost;
     }
 
-
-    @Override
-    public int getPrice() {
-        return getPrice();
-    }
 }
