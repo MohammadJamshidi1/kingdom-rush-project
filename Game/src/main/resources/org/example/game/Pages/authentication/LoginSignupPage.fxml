@@ -11,28 +11,69 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="root" prefHeight="688.0" prefWidth="1609.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.game.View.LoginController">
+<AnchorPane fx:id="root" prefHeight="1046.0" prefWidth="1550.0" style="-fx-background-color: black;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.game.View.LoginController">
    <children>
-      <ImageView fx:id="background" fitHeight="900.0" fitWidth="1930.0" layoutX="-164.0" pickOnBounds="true" preserveRatio="true">
+      <Button fx:id="start_btn" layoutX="634.0" layoutY="529.0" mnemonicParsing="false" onAction="#start" prefHeight="128.0" prefWidth="332.0" />
+      <ImageView fx:id="background" disable="true" fitHeight="698.0" fitWidth="1580.0" layoutX="-1.0" layoutY="180.0" pickOnBounds="true" preserveRatio="true">
          <image>
             <Image url="@../../Images/start.jpg" />
          </image>
       </ImageView>
-      <VBox fx:id="loginVbox" alignment="CENTER" layoutX="494.0" layoutY="175.0" spacing="20.0" style="-fx-background-color: white; -fx-border-radius: 50; -fx-border-color: black;">
+      <VBox fx:id="loginVbox" alignment="CENTER" layoutX="500.0" layoutY="240.0" spacing="20.0" style="-fx-background-color: white; -fx-border-radius: 50; -fx-border-color: black;">
          <children>
+            <Label fx:id="login_lbl" layoutX="236.0" layoutY="136.0" text="Login">
+               <font>
+                  <Font size="48.0" />
+               </font>
+            </Label>
             <Label fx:id="username_lbl" text="Username">
                <font>
-                  <Font size="48.0" />
+                  <Font size="24.0" />
                </font>
             </Label>
-            <TextField fx:id="username_txt" prefHeight="50.0" />
+            <TextField fx:id="LoginUsername_txt" prefHeight="50.0" />
             <Label fx:id="password_lbl" layoutX="280.0" layoutY="235.0" text="password">
+               <font>
+                  <Font size="24.0" />
+               </font>
+            </Label>
+            <PasswordField fx:id="LoginPassword_txt" prefHeight="50.0" />
+            <Button fx:id="login_btn" mnemonicParsing="false" onAction="#login" prefHeight="50.0" prefWidth="100.0" text="Login" />
+            <Label fx:id="signup_lbl" layoutX="236.0" layoutY="227.0" onMouseClicked="#signupPanel" text="SignUp" textFill="#16519e">
+               <font>
+                  <Font size="18.0" />
+               </font>
+            </Label>
+         </children>
+         <padding>
+            <Insets bottom="50.0" left="200.0" right="200.0" />
+         </padding>
+      </VBox>
+      <VBox fx:id="signupVbox" alignment="CENTER" disable="true" layoutX="500.0" layoutY="240.0" spacing="20.0" style="-fx-background-color: white; -fx-border-radius: 50; -fx-border-color: black;" visible="false">
+         <children>
+            <Label fx:id="login_lbl1" layoutX="236.0" layoutY="136.0" text="Signup">
                <font>
                   <Font size="48.0" />
                </font>
             </Label>
-            <PasswordField fx:id="password_txt" prefHeight="50.0" />
-            <Button fx:id="login_btn" mnemonicParsing="false" onAction="#login" prefHeight="50.0" prefWidth="100.0" text="Login" />
+            <Label fx:id="username_lbl1" text="Username">
+               <font>
+                  <Font size="24.0" />
+               </font>
+            </Label>
+            <TextField fx:id="signupUsername_txt" prefHeight="50.0" />
+            <Label fx:id="password_lbl1" layoutX="280.0" layoutY="235.0" text="password">
+               <font>
+                  <Font size="24.0" />
+               </font>
+            </Label>
+            <PasswordField fx:id="SignupPassword_txt1" prefHeight="50.0" />
+            <Button fx:id="login_btn1" mnemonicParsing="false" onAction="#signup" prefHeight="50.0" prefWidth="100.0" text="Signup" />
+            <Label fx:id="signup_lbl1" layoutX="236.0" layoutY="227.0" onMouseClicked="#loginPanel" text="Login" textFill="#16519e">
+               <font>
+                  <Font size="18.0" />
+               </font>
+            </Label>
          </children>
          <padding>
             <Insets bottom="50.0" left="200.0" right="200.0" />
