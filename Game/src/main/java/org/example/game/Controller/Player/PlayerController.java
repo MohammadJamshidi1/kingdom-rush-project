@@ -2,6 +2,10 @@ package org.example.game.Controller.Player;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import org.example.game.Database.Database;
+import org.example.game.Exception.EmptyFieldException;
+import org.example.game.Exception.InvalidFormatException;
+import org.example.game.Exception.UserNotFound;
 import org.example.game.Model.Player.Player;
 
 import java.io.DataOutputStream;
@@ -13,34 +17,33 @@ public class PlayerController {
 
     private Player player;
 
+    private Database database = Database.getDatabase();
 
-    public void signup(String username , String password){
+
+    public String  signup(String username , String password) throws Exception {
         String message = checkPasswordStrength(password);
         if (username.isEmpty()){
-//            throw new EmptyFieldException("Username Can Not Be Empty");
+            throw new EmptyFieldException("Username Can Not Be Empty");
         }
         else if (password.isEmpty()){
-//            throw new EmptyFieldException("Password Can Not Be Empty");
+            throw new EmptyFieldException("Password Can Not Be Empty");
         }
         else if (message.equals("Weak Password")){
-//            throw new InvalidFormatException(message);
+            throw new InvalidFormatException(message);
         }
         else {
 
-//            if (result.equals("Success")){
-//                SendMessageController.username = username;
-//                HelloApplication.users.add(username);
-//                FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("chatPage.fxml"));
-//                try {
-//                    Scene scene = new Scene(fxmlLoader.load(), 700, 500);
-//                    ChatPage.chatPage = fxmlLoader.getController();
-//                    HelloApplication.getStage().setScene(scene);
-//                    HelloApplication.getStage().setTitle("Chat");
-//                    HelloApplication.getStage().show();
-//                } catch (IOException e) {
-//
-//                }
-//            }
+            player = new Player(username , password);
+
+            database.addNewUser(username , password , player.getLevel() , player.getGems());
+
+            ResultSet id = database.getUserID(username);
+
+            if (id.next()){
+                player.setID(Integer.parseInt(id.getString("ID")));
+            }
+
+            return "Success";
         }
     }
 
@@ -56,34 +59,48 @@ public class PlayerController {
 
 
 
-    public void login(String username , String password) {
+    public String login(String username , String password) throws Exception {
 
         if (username.isEmpty()) {
-//            throw new EmptyFieldException("Username Can Not Be Empty");
+            throw new EmptyFieldException("Username Can Not Be Empty");
         } else if (password.isEmpty()) {
-//            throw new EmptyFieldException("Password Can Not Be Empty");
+            throw new EmptyFieldException("Password Can Not Be Empty");
         } else {
 
-//            if (message.equals("Password is Correct")) {
-//                System.out.println("username is : " + username);
-//
-//            }
+            ResultSet userPassword = database.getUserPassword(username);
+            boolean user = userPassword.next();
+            if (!user){
+                throw new UserNotFound("Username Not Found");
+            }
+            else {
+                System.out.println(password);
+                System.out.println(userPassword.getString("Password"));
+                if (password.equals(userPassword.getString("Password"))){
+                    player = new Player(username , password);
+
+                    ResultSet userData = database.getUserInformation(username);
+
+                    if (userData.next()){
+                        player.setID(Integer.parseInt(userData.getString("ID")));
+                        player.setLevel(Integer.parseInt(userData.getString("Level")));
+                        player.setGems(Integer.parseInt(userData.getString("Gems")));
+                    }
+
+                    ResultSet bagPack = database.getUserBagPack(player.getID());
+
+//                    while (bagPack.next()){
+//                        (bagPack.getString("Spell"));
+//                        System.out.println(bagPack.getString("SpellCount"));
+//                    }
 
 
-//            ResultSet userPassword = Database.getDatabase().getUserPassword(username);
-//            boolean user = userPassword.next();
-//            if (!user){
-//                dos.writeUTF("Username Not Found");
-//            }
-//            else {
-//                if (password.equals(userPassword.getString("Password"))){
-//                    dos.writeUTF("Password is Correct");
-//                    HelloApplication.usersSockets.put(username , socket);
-//                }
-//                else {
-//                    dos.writeUTF("Password is Wrong");
-//                }
-//            }
+
+                    return "Success";
+                }
+                else {
+                    return "Password is Wrong";
+                }
+            }
 
         }
     }
