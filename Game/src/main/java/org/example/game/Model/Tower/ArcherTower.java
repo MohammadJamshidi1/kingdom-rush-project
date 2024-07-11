@@ -20,8 +20,8 @@ public class ArcherTower extends Tower {
         super.setTowerImages(addTowerImages());
     }
 
-
-    private ArrayList<Image> addTowerImages(){
+    @Override
+    public ArrayList<Image> addTowerImages() {
         ArrayList<Image> tower = new ArrayList<>();
 
         Image image1 = new Image("file:" + Paths.get("src/main/resources/org/example/game/Images/archerTower/archerTower2.png").toAbsolutePath());
