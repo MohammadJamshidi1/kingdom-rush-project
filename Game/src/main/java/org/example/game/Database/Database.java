@@ -17,43 +17,47 @@ public class Database {
         this.sqlConnection = new SQLConnection();
     }
 
-    public void addNewUser(String name , String username , String password){
-        String command = String.format("INSERT INTO users (Username , Name , Password) VALUES ('%s' , '%s' , '%s')" , username , name , password);
+    public void addNewUser(String username , String password , int level , int gems){
+        String command = String.format("INSERT INTO players Username , Password , Level , Gems VALUES '%s' , '%s' , %s , %s" , username , password , level , gems);
         sqlConnection.SQLExecute(command);
     }
-    public ResultSet getUserPassword(String username){
-        String command = String.format("SELECT Password FROM users WHERE Username = '%s'" , username);
+
+    public ResultSet getUserID(String username){
+        String command = String.format("SELECT ID FROM players WHERE Username = '%s'" , username);
         return sqlConnection.SQlExecuteQuery(command);
     }
-    public void clearHistory(String user,String user1){
-        String command = String.format("DELETE FROM Messages WHERE (Sender = '%s' AND Receiver = '%s') OR (Sender = '%s' AND Receiver = '%s')",user,user1,user1,user);
-        this.sqlConnection.SQLExecute(command);
-    }
-    public ResultSet searchByUsername(String user){
-        String command = String.format("SELECT Text FROM Messages WHERE (Sender = '%s' AND Receiver = 'chatroom') ORDER BY time",user);
-        return this.sqlConnection.SQlExecuteQuery(command);
-    }
-    public ResultSet loadMessagePV(String user, String user1){
-        String command = String.format("SELECT Sender , Text FROM Messages WHERE (sender = '%s' AND receiver = '%s') OR (sender = '%s' AND receiver = '%s') ORDER BY Time",user,user1,user1,user);
-        return this.sqlConnection.SQlExecuteQuery(command);
-    }
-    public ResultSet loadMessageRoom(){
-        String command = String.format("SELECT Sender, Text FROM Messages WHERE receiver = 'chatroom' ORDER BY Time");
-        return this.sqlConnection.SQlExecuteQuery(command);
-    }
-    public void newMessage(String sender ,String receiver ,String text){
-        Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
-        String command = String.format("INSERT INTO messages (Sender,Receiver,Text,Time) VALUES ('%s','%s','%s','%s')",sender,receiver,text,timestamp);
-        this.sqlConnection.SQLExecute(command);
-    }
-    public ResultSet searchByTime(String timeStart,String timeFinish){
-        String command = String.format("SELECT Sender , Text FROM Messages WHERE (Receiver = 'chatroom') AND (Time BETWEEN '%s' AND '%s') ORDER BY Time",timeStart,timeFinish);
-        return this.sqlConnection.SQlExecuteQuery(command);
-
+    public ResultSet getUserPassword(String username){
+        String command = String.format("SELECT Password FROM players WHERE Username = '%s'" , username);
+        return sqlConnection.SQlExecuteQuery(command);
     }
 
-    public ResultSet getAllUsers(){
-        String command = "SELECT Username FROM users";
-        return this.sqlConnection.SQlExecuteQuery(command);
+    public ResultSet getUserInformation(String username){
+        String command = String.format("SELECT players.ID , Level , Gems FROM players WHERE Username = '%s'" , username);
+        return sqlConnection.SQlExecuteQuery(command);
     }
+    public ResultSet getUserBagPack(int ID){
+        String command = String.format("SELECT Spell , SpellCount FROM bagpacks WHERE BagPackID = %s" , ID);
+        return sqlConnection.SQlExecuteQuery(command);
+    }
+
+    public void updateUserInfo(String username , String password , String playerUsername){
+        String command = String.format("UPDATE players SET Username = '%s' , Password = '%s' WHERE Username = '%s'" , username , password , playerUsername);
+        sqlConnection.SQLExecute(command);
+    }
+
+    public void addSpellToBagPack(int bagPackID , String spellName , int spellCount){
+        String command = String.format("INSERT INTO bagpacks (BagPackID , Spell , SpellCount) VALUES (%s , '%s' , %s)" , bagPackID , spellName , spellCount);
+        sqlConnection.SQLExecute(command);
+    }
+
+    public void updateUserBagPack(int spellCount , String spellName , int ID){
+        String command = String.format("UPDATE bagpacks SET SpellCount = %s WHERE Spell = '%s' AND BagPackID = %s" , spellCount , spellName , ID);
+        sqlConnection.SQLExecute(command);
+    }
+
+    public void updateUserGems(int gems , int ID){
+        String command = String.format("UPDATE players SET Gems = %s WHERE ID = %s" , gems , ID);
+        sqlConnection.SQLExecute(command);
+    }
+
 }
