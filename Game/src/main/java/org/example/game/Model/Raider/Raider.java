@@ -17,6 +17,7 @@ abstract public class Raider {
     private Timeline moveTimeline;
     private Timeline deathTimeline;
 //    private path
+    private boolean isAlive = true;
 
     private ArrayList<Image> walk;
     private ArrayList<Image> death;
