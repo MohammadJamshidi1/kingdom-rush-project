@@ -18,7 +18,7 @@ public class Database {
     }
 
     public void addNewUser(String username , String password , int level , int gems){
-        String command = String.format("INSERT INTO players Username , Password , Level , Gems VALUES '%s' , '%s' , %s , %s" , username , password , level , gems);
+        String command = String.format("INSERT INTO players (Username , Password , Level , Gems) VALUES ('%s' , '%s' , %s , %s)" , username , password , level , gems);
         sqlConnection.SQLExecute(command);
     }
 
@@ -60,4 +60,8 @@ public class Database {
         sqlConnection.SQLExecute(command);
     }
 
+    public void win(int gems , int level , int ID){
+        String command = String.format("UPDATE players SET Gems = %s , Level = %s WHERE ID = %s" , gems , level , ID);
+        sqlConnection.SQLExecute(command);
+    }
 }

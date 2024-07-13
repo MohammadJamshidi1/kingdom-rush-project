@@ -38,7 +38,7 @@ public class SpellController implements Spell {
 
     private ArrayList<RaiderController> raiders;
 
-    private ArrayList<VBox> raiderVBoxes;
+    public ArrayList<VBox> raiderVBoxes;
 
 
     private int index = 0;
@@ -75,13 +75,13 @@ public class SpellController implements Spell {
     }
 
     private void littleBoySpellDrop(AnchorPane root) {
-        for (int i = 0; i < raiderVBoxes.size(); i++) {
-            VBox vBox = raiderVBoxes.get(i);
+        ArrayList<VBox> vBoxes = new ArrayList<>(raiderVBoxes);
+        raiderVBoxes.clear();
+        for (int i = 0; i < vBoxes.size(); i++) {
+            VBox vBox = vBoxes.get(i);
             raiders.get(i).death(vBox);
-            root.getChildren().remove(vBox);
         }
 
-        raiderVBoxes.clear();
     }
 
     private void freezeSpellDrop() {

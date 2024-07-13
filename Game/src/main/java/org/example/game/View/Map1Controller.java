@@ -24,6 +24,7 @@ import org.example.game.Controller.Spell.SpellController;
 import org.example.game.Controller.Tower.TowerController;
 import org.example.game.HelloApplication;
 import org.example.game.Model.Map.GameMap;
+import org.example.game.Model.Raider.Raider;
 import org.example.game.Model.Spell.FreezeSpell;
 import org.example.game.Model.Spell.GoldBagSpell;
 import org.example.game.Model.Spell.HeartBoxSpell;
@@ -38,8 +39,16 @@ public class Map1Controller implements Initializable {
 
     public static Stage stage;
 
+    public static ImageView gameImage;
     public static PlayerController player;
-    public static Map<SpellController , Integer> bagPackItems;
+    public static Map<SpellController, Integer> bagPackItems;
+    public static ArrayList<GameMap> maps;
+
+    public static GameMap map;
+
+    public static int mapIndex = 3;
+
+    private int pathIndex = 0;
     private Map<Timeline, VBox> timelineVBoxMap = new HashMap<>();
 
     private ArrayList<VBox> allRaiderVBoxes = new ArrayList<>();
@@ -65,7 +74,10 @@ public class Map1Controller implements Initializable {
     private Button tower_btn3;
     private Button tower_btn4;
 
-    public static GameMap map;
+
+
+    @FXML
+    private Button back_btn;
 
     @FXML
     private Button attach;
@@ -113,10 +125,25 @@ public class Map1Controller implements Initializable {
     private Label littleBoyCount_lbl;
 
     @FXML
-    private ImageView mapImage;
+    private Path map1Path;
 
     @FXML
-    private Path path1;
+    private Path map2Path;
+
+    @FXML
+    private Path map3Path1;
+
+    @FXML
+    private Path map3Path2;
+
+    @FXML
+    private Path map4Path1;
+
+    @FXML
+    private Path map4Path2;
+
+    @FXML
+    private ImageView mapImage;
 
     @FXML
     private AnchorPane root;
@@ -155,32 +182,19 @@ public class Map1Controller implements Initializable {
         });
     }
 
+
     @FXML
-    void l(MouseEvent event) {
-//        System.out.println(event.getX());
-//        System.out.println(event.getY());
-        if (selectedSpell != null) {
-            SpellController spellController = bagPackItems.keySet().stream().filter(spell -> spell.getSpell().getSpellName().equals(selectedSpell)).toList().getFirst();
-            spellController.setRaiderVBoxes(allRaiderVBoxes);
-            spellController.setRaiders(allRaiders);
-            spellController.drop();
-
-            if (spellController.getSpell() instanceof LittleBoySpell) {
-                littleBoyCount_lbl.setText("" + bagPackItems.get(spellController));
-                selectLittleBoy(event);
-
-            } else if (spellController.getSpell() instanceof FreezeSpell) {
-                freezeCount_lbl.setText("" + bagPackItems.get(spellController));
-                selectFreeze(event);
-            } else if (spellController.getSpell() instanceof GoldBagSpell) {
-                goldBagCount_lbl.setText("" + bagPackItems.get(spellController));
-                selectGoldBag(event);
-
-            } else if (spellController.getSpell() instanceof HeartBoxSpell) {
-                heartBoxCount_lbl.setText("" + bagPackItems.get(spellController));
-                selectHeartBox(event);
-            }
+    void backHome(ActionEvent event) {
+        FXMLLoader home = new FXMLLoader(HelloApplication.class.getResource("Pages/HomePage.fxml"));
+        Scene scene = null;
+        try {
+            scene = new Scene(home.load());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
+        stage.setTitle("Home");
+        stage.setScene(scene);
+        stage.show();
     }
 
     @FXML
@@ -196,72 +210,86 @@ public class Map1Controller implements Initializable {
         timelines.clear();
         raiders.clear();
         vBoxes.clear();
-        ArrayList<RaiderController> wave = map.getWaves().get(waveNumber);
-        System.out.println(wave.size());
-        for (RaiderController raider : wave) {
-            raiders.add(raider);
-            allRaiders.add(raider);
-            VBox vBox = new VBox();
-            ImageView imageView = new ImageView(raider.getRaider().getWalk().getFirst());
+        map = maps.get(mapIndex);
 
-            vBox.setTranslateX(740);
-            vBox.setTranslateY(-20);
+        Map<RaiderController, Integer> wave = map.getWaves().get(waveNumber);
+        System.out.println(wave);
+        for (Map.Entry<RaiderController, Integer> raiderCount : wave.entrySet()) {
+            for (int i = 0; i < raiderCount.getValue(); i++) {
 
-            vBox.getChildren().add(imageView);
-            root.getChildren().add(vBox);
+                Raider newRaider = raiderCount.getKey().createNewRaider(raiderCount.getKey().getRaider());
 
-            vBoxes.add(vBox);
-            allRaiderVBoxes.add(vBox);
+                RaiderController raider = new RaiderController(newRaider);
+
+                raiders.add(raider);
+                allRaiders.add(raider);
+
+                VBox vBox = new VBox();
+                ImageView imageView = new ImageView(raider.getRaider().getWalk().getFirst());
+
+                vBox.setTranslateX(740);
+                vBox.setTranslateY(-20);
+
+                vBox.getChildren().add(imageView);
+                root.getChildren().add(vBox);
+
+                vBoxes.add(vBox);
+                allRaiderVBoxes.add(vBox);
 
 
-            raider.moveAnimation(vBox);
+                raider.moveAnimation(vBox);
 
-            raider.setAllRaiderVBoxes(allRaiderVBoxes);
+                raider.setAllRaiderVBoxes(allRaiderVBoxes);
+                raider.setVBoxes(vBoxes);
+                raider.setRaiders(raiders);
 
-            raider.setWaveNumber(waveNumber);
-            raider.setWaveCount(map.getWaves().size());
-
+                raider.setWaveNumber(waveNumber);
+                raider.setMaxWave(map.getWaves().size());
+                raider.setAttack(attach);
+                raider.setWaveCount(map.getWaves().size());
+            }
         }
     }
 
     private void move() {
         Timeline timeline = new Timeline(new KeyFrame(Duration.millis(2000), event -> {
 
-            int index = vBoxes.indexOf(vBox);
-            RaiderController raider = raiders.get(index);
+            if (vBoxes.contains(vBox)) {
+                int index = vBoxes.indexOf(vBox);
+                RaiderController raider = raiders.get(index);
 
-            raider.setHeats(heart_lbl);
-            raider.setCoins(coin_lbl);
-            raider.move(path1, vBox);
-            index++;
+                if (index == (vBoxes.size() / 2)) {
+                    pathIndex++;
+                    if (pathIndex >= map.getPaths().size()) {
+                        pathIndex = 0;
+                    }
+                }
 
-            if (index >= vBoxes.size()) {
-                index = 0;
+                raider.setHeats(heart_lbl);
+                raider.setCoins(coin_lbl);
+                raider.move(map.getPaths().get(pathIndex), vBox);
+                index++;
+
+                if (index >= vBoxes.size()) {
+                    index = 0;
+                }
+
+                vBox = vBoxes.get(index);
             }
-
-            vBox = vBoxes.get(index);
-
         }));
         timeline.setCycleCount(vBoxes.size());
         timeline.play();
 
-        timeline.setOnFinished(event -> {
-            if (waveNumber < map.getWaves().size()) {
-                attach.setVisible(true);
-                attach.setDisable(false);
-            }
-        });
     }
 
 
     @FXML
     void selectGoldBag(MouseEvent event) {
-        if (coinBoxSpell.getOpacity() == 1){
+        if (coinBoxSpell.getOpacity() == 1) {
             coinBoxSpell.setOpacity(.5);
             selectedSpell = null;
             selectedSpellImage = null;
-        }
-        else {
+        } else {
             if (Integer.parseInt(goldBagCount_lbl.getText()) > 0) {
                 selectedSpell = "GoldBag";
                 if (selectedSpellImage != null) {
@@ -277,12 +305,11 @@ public class Map1Controller implements Initializable {
 
     @FXML
     void selectFreeze(MouseEvent event) {
-        if (freezeSpell.getOpacity() == 1){
+        if (freezeSpell.getOpacity() == 1) {
             freezeSpell.setOpacity(.5);
             selectedSpell = null;
             selectedSpellImage = null;
-        }
-        else {
+        } else {
             if (Integer.parseInt(freezeCount_lbl.getText()) > 0) {
                 selectedSpell = "Freeze";
                 if (selectedSpellImage != null) {
@@ -296,12 +323,11 @@ public class Map1Controller implements Initializable {
 
     @FXML
     void selectHeartBox(MouseEvent event) {
-        if (heartBoxSpell.getOpacity() == 1){
+        if (heartBoxSpell.getOpacity() == 1) {
             heartBoxSpell.setOpacity(.5);
             selectedSpell = null;
             selectedSpellImage = null;
-        }
-        else {
+        } else {
             if (Integer.parseInt(heartBoxCount_lbl.getText()) > 0) {
                 selectedSpell = "HeartBox";
                 if (selectedSpellImage != null) {
@@ -317,12 +343,11 @@ public class Map1Controller implements Initializable {
 
     @FXML
     void selectLittleBoy(MouseEvent event) {
-        if (littleBoxSpell.getOpacity() == 1){
+        if (littleBoxSpell.getOpacity() == 1) {
             littleBoxSpell.setOpacity(.5);
             selectedSpell = null;
             selectedSpellImage = null;
-        }
-        else {
+        } else {
             if (Integer.parseInt(littleBoyCount_lbl.getText()) > 0) {
                 selectedSpell = "LittleBoy";
                 if (selectedSpellImage != null) {
@@ -337,7 +362,7 @@ public class Map1Controller implements Initializable {
 
     @FXML
     void bagPack(MouseEvent event) {
-        if (bagPackHbox.isVisible()){
+        if (bagPackHbox.isVisible()) {
             bagPackHbox.setVisible(false);
             bagPackHbox.setDisable(true);
             bagPackBackground.setVisible(false);
@@ -345,8 +370,7 @@ public class Map1Controller implements Initializable {
 
             selectedSpell = null;
             selectedSpellImage = null;
-        }
-        else {
+        } else {
             bagPackHbox.setVisible(true);
             bagPackHbox.setDisable(false);
             bagPackBackground.setVisible(true);
@@ -356,9 +380,50 @@ public class Map1Controller implements Initializable {
     }
 
 
-
-        @Override
+    @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        map = maps.get(mapIndex);
+
+        maps.getFirst().addMapPaths(map1Path);
+
+        maps.get(1).addMapPaths(map2Path);
+
+        maps.get(2).addMapPaths(map3Path1);
+        maps.get(2).addMapPaths(map3Path2);
+
+        maps.get(3).addMapPaths(map4Path1);
+        maps.get(3).addMapPaths(map4Path2);
+
+        ImageView MapImage = map.getMapImage();
+        MapImage.setFitWidth(1550);
+        MapImage.setFitHeight(980);
+
+        MapImage.setOnMouseClicked(event -> {
+            if (selectedSpell != null) {
+                SpellController spellController = bagPackItems.keySet().stream().filter(spell -> spell.getSpell().getSpellName().equals(selectedSpell)).toList().getFirst();
+                spellController.setRaiderVBoxes(vBoxes);
+                spellController.setRaiders(raiders);
+                spellController.drop();
+
+                if (spellController.getSpell() instanceof LittleBoySpell) {
+                    littleBoyCount_lbl.setText("" + bagPackItems.get(spellController));
+                    selectLittleBoy(event);
+
+                } else if (spellController.getSpell() instanceof FreezeSpell) {
+                    freezeCount_lbl.setText("" + bagPackItems.get(spellController));
+                    selectFreeze(event);
+                } else if (spellController.getSpell() instanceof GoldBagSpell) {
+                    goldBagCount_lbl.setText("" + bagPackItems.get(spellController));
+                    selectGoldBag(event);
+
+                } else if (spellController.getSpell() instanceof HeartBoxSpell) {
+                    heartBoxCount_lbl.setText("" + bagPackItems.get(spellController));
+                    selectHeartBox(event);
+                }
+            }
+        });
+        root.getChildren().addFirst(MapImage);
+
         TowerController.root = root;
         SpellController.root = root;
 
@@ -374,15 +439,15 @@ public class Map1Controller implements Initializable {
             }
         });
 
-        wave_lbl.textProperty().addListener((p , o , n) -> {
-            if (waveNumber == map.getWaves().size() && allRaiderVBoxes.isEmpty() && Integer.parseInt(heart_lbl.getText()) > 0){
+        wave_lbl.textProperty().addListener((p, o, n) -> {
+            if (waveNumber == map.getWaves().size() && allRaiderVBoxes.isEmpty() && Integer.parseInt(heart_lbl.getText()) > 0) {
                 System.out.println("win");
                 backToHomePage();
             }
         });
 
 
-        for (Map.Entry<SpellController , Integer> spell : bagPackItems.entrySet()){
+        for (Map.Entry<SpellController, Integer> spell : bagPackItems.entrySet()) {
             if (spell.getKey().getSpell() instanceof LittleBoySpell) {
                 littleBoyCount_lbl.setText("" + spell.getValue());
 
@@ -396,7 +461,6 @@ public class Map1Controller implements Initializable {
                 heartBoxCount_lbl.setText("" + spell.getValue());
             }
         }
-
 
 
         for (int i = 0; i < map.getTowersX().size(); i++) {
@@ -471,14 +535,14 @@ public class Map1Controller implements Initializable {
                     coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) - controller.getTower().getCost()));
 
                     Button upgrade = new Button();
-                    upgrade.setPrefSize(35 , 30);
+                    upgrade.setPrefSize(35, 30);
                     upgrade.setLayoutX(place.getLayoutX() + 15);
                     upgrade.setLayoutY(place.getLayoutY() - 65);
                     upgrade.setVisible(false);
                     upgrade.setDisable(true);
 
                     Button destroy = new Button();
-                    destroy.setPrefSize(25 , 18);
+                    destroy.setPrefSize(25, 18);
                     destroy.setLayoutX(place.getLayoutX() + 20);
                     destroy.setLayoutY(place.getLayoutY() + 45);
                     destroy.setVisible(false);
@@ -490,10 +554,10 @@ public class Map1Controller implements Initializable {
                     root.getChildren().add(updateBreakTower);
 
                     tower.setOnMouseClicked(event1 -> {
-                        showHideUpdateBreakTower(updateBreakTower , upgrade , destroy);
-                        if (controller.getTower().getTowerLevel() > player.getPlayer().getLevel()) {
-                            upgrade.setOnAction(event2 -> {
-                                Image image = controller.updateTower("archer");
+                        showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
+                        upgrade.setOnAction(event2 -> {
+                            if (controller.getTower().getTowerLevel() < player.getPlayer().getLevel()) {
+                                Image image = controller.updateTower();
                                 tower.setImage(image);
                                 showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
 
@@ -501,15 +565,17 @@ public class Map1Controller implements Initializable {
                                     controller.getTower().setCost(controller.getTower().getCost() + 110);
                                     coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) - 110));
                                 }
-                            });
-                        }
+                            }
+                        });
+
                         destroy.setOnAction(event2 -> {
+                            root.getChildren().remove(updateBreakTower);
                             controller.getInRangeCheck().stop();
                             controller.getTowerAttackTimeline().stop();
                             root.getChildren().remove(tower);
                             towerControllers.remove(controller);
                             towers.remove(controller);
-                            showHideUpdateBreakTower(updateBreakTower , upgrade , destroy);
+                            showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
 
                             coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) + (controller.getTower().getCost() / 2)));
                         });
@@ -521,7 +587,7 @@ public class Map1Controller implements Initializable {
                 TowerController controller = new TowerController();
                 towerControllers.add(controller);
                 Image towerImage = controller.createTower("wizard");
-                if (Integer.parseInt(coin_lbl.getText()) > controller.getTower().getCost()) {
+                if (Integer.parseInt(coin_lbl.getText()) >= controller.getTower().getCost()) {
 
                     ImageView tower = new ImageView(towerImage);
                     tower.setFitHeight(91);
@@ -538,14 +604,14 @@ public class Map1Controller implements Initializable {
                     coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) - controller.getTower().getCost()));
 
                     Button upgrade = new Button();
-                    upgrade.setPrefSize(35 , 30);
+                    upgrade.setPrefSize(35, 30);
                     upgrade.setLayoutX(place.getLayoutX() + 15);
                     upgrade.setLayoutY(place.getLayoutY() - 65);
                     upgrade.setVisible(false);
                     upgrade.setDisable(true);
 
                     Button destroy = new Button();
-                    destroy.setPrefSize(25 , 20);
+                    destroy.setPrefSize(25, 20);
                     destroy.setLayoutX(place.getLayoutX() + 20);
                     destroy.setLayoutY(place.getLayoutY() + 45);
                     destroy.setVisible(false);
@@ -557,10 +623,10 @@ public class Map1Controller implements Initializable {
 
 
                     tower.setOnMouseClicked(event1 -> {
-                        showHideUpdateBreakTower(updateBreakTower , upgrade , destroy);
-                        if (controller.getTower().getTowerLevel() > player.getPlayer().getLevel()) {
-                            upgrade.setOnAction(event2 -> {
-                                Image image = controller.updateTower("archer");
+                        showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
+                        upgrade.setOnAction(event2 -> {
+                            if (controller.getTower().getTowerLevel() < player.getPlayer().getLevel()) {
+                                Image image = controller.updateTower();
                                 tower.setImage(image);
                                 showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
 
@@ -568,15 +634,16 @@ public class Map1Controller implements Initializable {
                                     controller.getTower().setCost(controller.getTower().getCost() + 110);
                                     coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) - 110));
                                 }
-                            });
-                        }
+                            }
+                        });
                         destroy.setOnAction(event2 -> {
+                            root.getChildren().remove(updateBreakTower);
                             controller.getInRangeCheck().stop();
                             controller.getTowerAttackTimeline().stop();
                             root.getChildren().remove(tower);
                             towerControllers.remove(controller);
                             towers.remove(controller);
-                            showHideUpdateBreakTower(updateBreakTower , upgrade , destroy);
+                            showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
 
                             coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) + (controller.getTower().getCost() / 2)));
                         });
@@ -608,7 +675,7 @@ public class Map1Controller implements Initializable {
                     coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) - controller.getTower().getCost()));
 
                     Button upgrade = new Button();
-                    upgrade.setPrefSize(35 , 30);
+                    upgrade.setPrefSize(35, 30);
                     upgrade.setLayoutX(place.getLayoutX() + 15);
                     upgrade.setLayoutY(place.getLayoutY() - 65);
                     upgrade.setVisible(false);
@@ -616,7 +683,7 @@ public class Map1Controller implements Initializable {
 
 
                     Button destroy = new Button();
-                    destroy.setPrefSize(25 , 20);
+                    destroy.setPrefSize(25, 20);
                     destroy.setLayoutX(place.getLayoutX() + 20);
                     destroy.setLayoutY(place.getLayoutY() + 45);
                     destroy.setVisible(false);
@@ -628,10 +695,10 @@ public class Map1Controller implements Initializable {
 
 
                     tower.setOnMouseClicked(event1 -> {
-                        showHideUpdateBreakTower(updateBreakTower , upgrade , destroy);
-                        if (controller.getTower().getTowerLevel() > player.getPlayer().getLevel()) {
-                            upgrade.setOnAction(event2 -> {
-                                Image image = controller.updateTower("archer");
+                        showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
+                        upgrade.setOnAction(event2 -> {
+                            if (controller.getTower().getTowerLevel() < player.getPlayer().getLevel()) {
+                                Image image = controller.updateTower();
                                 tower.setImage(image);
                                 showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
 
@@ -639,15 +706,16 @@ public class Map1Controller implements Initializable {
                                     controller.getTower().setCost(controller.getTower().getCost() + 110);
                                     coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) - 110));
                                 }
-                            });
-                        }
+                            }
+                        });
                         destroy.setOnAction(event2 -> {
+                            root.getChildren().remove(updateBreakTower);
                             controller.getInRangeCheck().stop();
                             controller.getArtilleryAttackTimeLine().stop();
                             root.getChildren().remove(tower);
                             towerControllers.remove(controller);
                             towers.remove(controller);
-                            showHideUpdateBreakTower(updateBreakTower , upgrade , destroy);
+                            showHideUpdateBreakTower(updateBreakTower, upgrade, destroy);
 
                             coin_lbl.setText("" + (Integer.parseInt(coin_lbl.getText()) + (controller.getTower().getCost() / 2)));
                         });
@@ -667,7 +735,7 @@ public class Map1Controller implements Initializable {
 
     }
 
-    private void  backToHomePage(){
+    private void backToHomePage() {
 
         for (Timeline timeline : timelines) {
             timeline.stop();
@@ -684,6 +752,7 @@ public class Map1Controller implements Initializable {
         stage.setScene(scene);
         stage.show();
     }
+
     private void createRangeCircle(double centerX, double centerY, double towerRange) {
         Circle range = new Circle();
         range.setCenterX(centerX);
@@ -697,8 +766,8 @@ public class Map1Controller implements Initializable {
     }
 
 
-    private void showHideUpdateBreakTower(ImageView updateBreakTower , Button upgrade , Button destroy){
-        if (updateBreakTower.isVisible()){
+    private void showHideUpdateBreakTower(ImageView updateBreakTower, Button upgrade, Button destroy) {
+        if (updateBreakTower.isVisible()) {
             updateBreakTower.setVisible(false);
 
             upgrade.setVisible(false);
@@ -706,8 +775,7 @@ public class Map1Controller implements Initializable {
 
             destroy.setVisible(false);
             destroy.setDisable(true);
-        }
-        else {
+        } else {
             updateBreakTower.setVisible(true);
 
             upgrade.setVisible(true);

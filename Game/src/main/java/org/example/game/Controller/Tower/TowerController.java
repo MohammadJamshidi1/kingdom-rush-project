@@ -14,6 +14,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.example.game.Controller.Player.PlayerController;
 import org.example.game.Controller.Raider.RaiderController;
+import org.example.game.Model.Raider.Bee;
+import org.example.game.Model.Raider.Knight;
 import org.example.game.Model.Raider.Raider;
 import org.example.game.Model.Tower.ArcherTower;
 import org.example.game.Model.Tower.Artillery;
@@ -21,6 +23,7 @@ import org.example.game.Model.Tower.Tower;
 import org.example.game.Model.Tower.WizardTower;
 import org.example.game.View.Map1Controller;
 
+import java.sql.SQLOutput;
 import java.util.ArrayList;
 
 
@@ -33,9 +36,11 @@ public class TowerController {
     private Tower tower;
 
     private ArrayList<RaiderController> raiders;
+
     private ArrayList<RaiderController> allRaiders;
 
     private ArrayList<VBox> allRaiderVBoxes;
+
     private ArrayList<VBox> vBoxes;
 
     private boolean isInArea;
@@ -52,10 +57,12 @@ public class TowerController {
 
     private Timeline artilleryAttackTimeLine;
 
+    private ArrayList<Timeline> towerAttack = new ArrayList<>();
+
     public TowerController() {
-        ;
         this.raiders = new ArrayList<>();
         this.vBoxes = new ArrayList<>();
+        RaiderController.towerAttack = towerAttack;
     }
 
     public Image createTower(String towerType) {
@@ -76,7 +83,7 @@ public class TowerController {
         return null;
     }
 
-    public Image updateTower(String towerType) {
+    public Image updateTower() {
 
         if (tower instanceof ArcherTower archerTower) {
             archerTower.setRange(archerTower.getRange() + 25);
@@ -107,110 +114,109 @@ public class TowerController {
         }
         Timeline timeline = new Timeline(new KeyFrame(Duration.millis(100), event1 -> {
 
-            if (targetIndex >= allRaiderVBoxes.size()) {
+            if (targetIndex >= vBoxes.size()) {
                 targetIndex = 0;
             }
 
-            if (targetIndex >= allRaiderVBoxes.size()) {
+            if (targetIndex < vBoxes.size()) {
+                isInArea = isInRange(vBoxes.get(targetIndex), range);
+
+            } else {
                 stopChecking();
             }
 
-            isInArea = isInRange(allRaiderVBoxes.get(targetIndex), range);
-
             if (isInArea) {
+
                 isTargetSelected = true;
-                stopChecking();
-                System.out.println("index : " + targetIndex);
-                System.out.println(vBoxes.size());
+
                 if (tower instanceof Artillery) {
                     artilleryAttack(range, targetIndex);
+
                 } else {
-                    selectedTarget.add(allRaiders.get(targetIndex));
                     startAttack(range, targetIndex);
+
                 }
             }
 
             targetIndex++;
 
         }));
+
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
+
         inRangeCheck = timeline;
+
         RaiderController.towerTimeline = timeline;
+
+        RaiderController.check = inRangeCheck;
 
         Map1Controller.timelines.add(timeline);
     }
 
     public void stopChecking() {
+        selectedTarget.clear();
+        isInArea = false;
         inRangeCheck.stop();
     }
 
 
     private void artilleryAttack(Circle range, int index) {
         inRangeCheck.stop();
+
         Circle circle = new Circle();
-        root.getChildren().add(1, circle);
+
         Artillery artillery = (Artillery) tower;
+
         Timeline timeline = new Timeline(new KeyFrame(Duration.millis(2000), event -> {
 
-            circle.setCenterX(allRaiderVBoxes.get(index).getTranslateX());
-            circle.setCenterY(allRaiderVBoxes.get(index).getTranslateY());
-            circle.setRadius(artillery.getBombRange());
+            if (index < raiders.size()) {
+                if (raiders.get(index).getRaider() instanceof Bee) {
+                    inRangeCheck.play();
+                    stopArtillery();
+                }
+                else {
 
-            for (int i = 0; i < allRaiderVBoxes.size(); i++) {
-                if (isInRange(allRaiderVBoxes.get(i), circle)) {
-                    selectedTarget.add(allRaiders.get(i));
+                    circle.setCenterX(vBoxes.get(index).getTranslateX());
+                    circle.setCenterY(vBoxes.get(index).getTranslateY());
+                    circle.setRadius(artillery.getBombRange());
+
+                    for (int i = 0; i < vBoxes.size(); i++) {
+                        if (isInRange(vBoxes.get(i), circle)) {
+                            selectedTarget.add(raiders.get(i));
+                        }
+                    }
+                    for (RaiderController raider : selectedTarget) {
+                        raider.getRaider().setHealth(raider.getRaider().getHealth() - tower.getDestructionPower());
+                    }
+
+                    if (index < vBoxes.size()) {
+                        boolean isInRange = isInRange(allRaiderVBoxes.get(index), range);
+                        if (!isInRange) {
+                            stopArtillery();
+                            inRangeCheck.play();
+                        }
+                    }
+
+                    for (RaiderController raider : selectedTarget) {
+                        if (raider.getRaider().getHealth() <= 0) {
+
+                            int raiderIndex = raiders.indexOf(raider);
+
+                            if (raiderIndex >= 0) {
+                                raiders.get(raiderIndex).death(vBoxes.get(raiderIndex));
+
+                                isTargetSelected = false;
+
+                                stopArtillery();
+
+                                inRangeCheck.play();
+                            }
+                        }
+                    }
+                    selectedTarget.clear();
                 }
             }
-            for (RaiderController raider : selectedTarget) {
-                System.out.println(raider.hashCode());
-                raider.getRaider().setHealth(raider.getRaider().getHealth() - tower.getDestructionPower());
-                System.out.println(raider.getRaider().getHealth());
-            }
-
-
-            if (index >= allRaiderVBoxes.size()) {
-                stopAttack();
-            }
-
-            boolean isInRange = isInRange(allRaiderVBoxes.get(index), range);
-//            System.out.println(index);
-//            System.out.println(isInRange);
-
-            if (!isInRange) {
-                stopArtillery();
-                inRangeCheck.play();
-                root.getChildren().remove(circle);
-            }
-
-            for (RaiderController raider : selectedTarget) {
-                if (raider.getRaider().getHealth() <= 0) {
-
-                    if (allRaiderVBoxes.isEmpty()) {
-                        inRangeCheck.stop();
-                    }
-//                System.out.println("target index : " + index);
-                    int raiderIndex = allRaiders.indexOf(raider);
-                    if (raiderIndex >= 0) {
-                        allRaiders.get(raiderIndex).getMoveTimeline().stop();
-                        allRaiders.get(raiderIndex).death(allRaiderVBoxes.get(raiderIndex));
-                        allRaiderVBoxes.remove(allRaiderVBoxes.get(raiderIndex));
-//                    allRaiders.get(index).getMoveTimeline().stop();
-//                    allRaiders.get(index).death(allRaiderVBoxes.get(index));
-//                    allRaiderVBoxes.remove(allRaiderVBoxes.get(index));
-//                if (vBoxes.contains(allRaiderVBoxes.get(index))) {
-//                    vBoxes.remove(vBoxes.get(index));
-//                }
-                        allRaiders.remove(allRaiders.get(raiderIndex));
-                        isTargetSelected = false;
-//                    selectedTarget = null;
-                        stopArtillery();
-                        inRangeCheck.play();
-//                System.out.println(vBoxes.isEmpty());
-                    }
-                }
-            }
-            selectedTarget.clear();
         }));
 
         timeline.setCycleCount(Timeline.INDEFINITE);
@@ -218,56 +224,53 @@ public class TowerController {
 
         artilleryAttackTimeLine = timeline;
 
+        towerAttack.add(timeline);
+
         Map1Controller.timelines.add(timeline);
 
     }
 
     private void stopArtillery() {
-//        root.getChildren().remove(1);
         artilleryAttackTimeLine.stop();
     }
 
     private void startAttack(Circle range, int index) {
         inRangeCheck.stop();
+
         Timeline timeline = new Timeline(new KeyFrame(Duration.millis(1000), event -> {
-
-            Raider target = selectedTarget.getFirst().getRaider();
-
-            target.setHealth(target.getHealth() - tower.getDestructionPower());
-            System.out.println(target.getHealth());
-
-            if (index >= allRaiderVBoxes.size()) {
-                stopAttack();
-            }
-
-            boolean isInRange = isInRange(allRaiderVBoxes.get(index), range);
-
-            if (!isInRange) {
-                stopAttack();
-                inRangeCheck.play();
-            }
+            if (index < raiders.size()) {
 
 
-            if (target.getHealth() <= 0) {
+                Raider target = raiders.get(index).getRaider();
 
-                if (allRaiderVBoxes.isEmpty()) {
-                    inRangeCheck.stop();
+                if (tower instanceof ArcherTower && target instanceof Knight) {
+                    target.setHealth(target.getHealth() - (tower.getDestructionPower() / 2));
+
+                } else {
+                    target.setHealth(target.getHealth() - tower.getDestructionPower());
                 }
-//                System.out.println("target index : " + index);
-                allRaiders.get(index).getMoveTimeline().stop();
-                allRaiders.get(index).death(allRaiderVBoxes.get(index));
-                allRaiderVBoxes.remove(allRaiderVBoxes.get(index));
-//                if (vBoxes.contains(allRaiderVBoxes.get(index))) {
-//                    vBoxes.remove(vBoxes.get(index));
-//                }
-                allRaiders.remove(allRaiders.get(index));
-                isTargetSelected = false;
-//                selectedTarget = null;
-                selectedTarget.clear();
-                stopAttack();
-                inRangeCheck.play();
-//                System.out.println(vBoxes.isEmpty());
 
+                if (index < vBoxes.size()) {
+                    boolean isInRange = isInRange(vBoxes.get(index), range);
+
+                    if (!isInRange) {
+                        stopAttack();
+                        inRangeCheck.play();
+                    }
+                }
+
+
+                if (target.getHealth() <= 0) {
+                    raiders.get(index).death(vBoxes.get(index));
+
+                    isTargetSelected = false;
+
+                    selectedTarget.clear();
+
+                    inRangeCheck.play();
+                    stopAttack();
+
+                }
             }
         }));
 
@@ -276,12 +279,18 @@ public class TowerController {
 
         towerAttackTimeline = timeline;
 
+        towerAttack.add(timeline);
+
         Map1Controller.timelines.add(timeline);
     }
 
     private void stopAttack() {
-        System.out.println("stop");
-        towerAttackTimeline.stop();
+        if (towerAttackTimeline != null) {
+
+            towerAttackTimeline.stop();
+            towerAttackTimeline = null;
+            selectedTarget.clear();
+        }
     }
 
     private boolean isInRange(VBox character, Circle area) {

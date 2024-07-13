@@ -16,11 +16,11 @@ abstract public class Raider {
     private int loot;
     private Timeline moveTimeline;
     private Timeline deathTimeline;
-//    private path
     private boolean isAlive = true;
 
     private ArrayList<Image> walk;
     private ArrayList<Image> death;
+
     public Raider(int health , int speed , int loot){
         this.health = health;
         this.speed = speed;

@@ -81,9 +81,17 @@ public class LoginController {
     private VBox signupVbox;
 
     @FXML
-    void signup(MouseEvent event) throws Exception {
+    private Button exit_btn;
+
+
+    @FXML
+    void signup(ActionEvent event) throws Exception {
         String username = signupUsername_txt.getText();
         String password = SignupPassword_txt1.getText();
+
+        System.out.println(username);
+
+        System.out.println(password);
 
         PlayerController controller = new PlayerController();
 
@@ -137,6 +145,12 @@ public class LoginController {
         stage.setTitle("Home Page");
         stage.setScene(scene);
         stage.show();
+    }
+
+
+    @FXML
+    void exit(ActionEvent event) {
+        System.exit(0);
     }
 
 }

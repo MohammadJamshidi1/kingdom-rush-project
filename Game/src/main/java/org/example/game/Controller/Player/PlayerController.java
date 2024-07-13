@@ -91,7 +91,6 @@ public class PlayerController {
                 throw new UserNotFound("Username Not Found");
             }
             else {
-                System.out.println(userPassword.getString("Password"));
                 if (password.equals(userPassword.getString("Password"))){
                     player = new Player(username , password);
 

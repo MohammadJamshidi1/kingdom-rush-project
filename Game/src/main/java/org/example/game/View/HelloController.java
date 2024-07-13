@@ -31,6 +31,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.file.Paths;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.ResourceBundle;
 
@@ -45,13 +46,25 @@ public class HelloController implements Initializable {
     private String selectedSpellName;
 
     @FXML
+    private Button back_btn;
+
+    @FXML
+    private ImageView background;
+
+    @FXML
     private Button buy_btn;
 
     @FXML
     private Button done_btn;
 
     @FXML
-    private ImageView background;
+    private ImageView flag2;
+
+    @FXML
+    private ImageView flag3;
+
+    @FXML
+    private ImageView flag4;
 
     @FXML
     private Button freeze_btn;
@@ -102,6 +115,9 @@ public class HelloController implements Initializable {
     private AnchorPane root;
 
     @FXML
+    private Label selectedSpell_lbl;
+
+    @FXML
     private ImageView setting;
 
     @FXML
@@ -138,7 +154,13 @@ public class HelloController implements Initializable {
     private HBox volumeHbox;
 
     @FXML
-    private Label selectedSpell_lbl;
+    void back(ActionEvent event) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("Pages/authentication/LoginSignupPage.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        stage.setTitle("Start");
+        stage.setScene(scene);
+        stage.show();
+    }
 
     @FXML
     void openSetting(MouseEvent event) {
@@ -176,6 +198,32 @@ public class HelloController implements Initializable {
 
     @FXML
     void playMap1(ActionEvent event) throws IOException {
+        Map1Controller.mapIndex = 0;
+        play();
+    }
+
+
+    @FXML
+    void playMap2(MouseEvent event) throws IOException {
+        Map1Controller.mapIndex = 1;
+        play();
+    }
+
+    @FXML
+    void playMap3(MouseEvent event) throws IOException {
+        Map1Controller.mapIndex = 2;
+        play();
+    }
+
+    @FXML
+    void playMap4(MouseEvent event) throws IOException {
+        Map1Controller.mapIndex = 3;
+        play();
+
+    }
+
+
+    private void play() throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("Pages/Map1.fxml"));
 
         Scene scene = new Scene(fxmlLoader.load());
@@ -183,7 +231,6 @@ public class HelloController implements Initializable {
         stage.setScene(scene);
         stage.show();
     }
-
     @FXML
     void setChanges(ActionEvent event) {
         if (!player.getPlayer().getName().equals(username_txt.getText()) || !player.getPlayer().getPassword().equals(password_txt.getText())){
@@ -301,8 +348,21 @@ public class HelloController implements Initializable {
         shopRoot.setVisible(false);
         shopRoot.setDisable(true);
     }
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        ArrayList<ImageView> maps = new ArrayList<>();
+
+        maps.add(new ImageView());
+        maps.add(flag2);
+        maps.add(flag3);
+        maps.add(flag4);
+
+
+        for (int i = 0; i < Math.min(player.getPlayer().getLevel() , 4); i++) {
+            maps.get(i).setVisible(true);
+            maps.get(i).setDisable(false);
+        }
 
         gem_lbl.setText("" + player.getPlayer().getGems());
         try {
