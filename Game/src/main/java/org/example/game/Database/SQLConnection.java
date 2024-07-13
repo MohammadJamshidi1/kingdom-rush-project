@@ -6,7 +6,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 
 public class SQLConnection {
-        private String URL = "jdbc:mysql://localhost/chat";
+        private String URL = "jdbc:mysql://localhost/game";
         private String USERNAME = "root";
         private String PASSWORD = "root";
 
